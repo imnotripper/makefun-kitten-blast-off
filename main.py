@@ -3027,4 +3027,12 @@ assert len(IMAGE) <= 1048576, f"image too big: {len(IMAGE)} bytes"
 os.makedirs("/output", exist_ok=True)
 with open("/output/entry.png", "wb") as f:
     f.write(IMAGE)
+
+# Round-trip verification: read the file back and confirm it is the
+# image byte for byte, so a partial write can never reach the grader
+# silently.
+with open("/output/entry.png", "rb") as f:
+    written = f.read()
+assert written == IMAGE, "entry.png round-trip mismatch"
+assert len(written) <= 1048576, f"image too big: {len(written)} bytes"
 print(f"wrote /output/entry.png ({len(IMAGE)} bytes)")
